@@ -19,6 +19,7 @@ jobs:
     with:
       ref: ${{ inputs.ref }}
       upload-artifacts: true
+      signed: false
 
   sbom:
     runs-on: ubuntu-latest
