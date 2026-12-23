@@ -484,7 +484,12 @@ export interface PluginSession {
 }
 
 /** A local terminal tab running a fixed executable — e.g. a local sftp client.
- *  Requires the gated "local:exec" permission. */
+ *  Requires the gated "local:exec" permission; setting `keyFromConnectionId`
+ *  also requires the gated "local:key" permission.
+ *
+ *  The shell allowlist rejects known shell executables, but a program may still
+ *  be a wrapper such as `env bash`. Administrators who must prevent arbitrary
+ *  local program execution should block `local:exec` in their policy. */
 export interface LocalCommandTabSpec {
   /** Executable to run: an absolute path, or a bare name resolved via PATH. */
   program: string;
@@ -497,7 +502,10 @@ export interface LocalCommandTabSpec {
   /** Resolve the connection's vault key material into a private (0600) temp
    *  file, replace `{keyFile}` placeholders in `args` with its path, and delete
    *  it when the session ends. Without key material the placeholder args are
-   *  dropped so the CLI can fall back to its own config or a prompt. */
+   *  dropped so the CLI can fall back to its own config or a prompt. Requires
+   *  the gated "local:key" permission, and View + Copy Secrets on the identity
+   *  and key that supply the key material (each in its own vault), or on the
+   *  connection when its key is stored inline. */
   keyFromConnectionId?: string;
 }
 
@@ -1355,7 +1363,7 @@ export interface PluginAPI {
      * Open a local terminal tab running a fixed executable (e.g. a local sftp
      * client) and return the new session id. The tab is inserted right after
      * `afterSessionId`'s tab when given and becomes active. Requires the gated
-     * `local:exec` permission.
+     * `local:exec` permission, plus `local:key` when `keyFromConnectionId` is set.
      */
     openLocalCommand(spec: LocalCommandTabSpec): Promise<string>;
     /** Close (disconnect) a session by id. Requires sessions:write. Rejects with `tab_locked`, or with

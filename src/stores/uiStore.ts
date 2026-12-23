@@ -462,8 +462,6 @@ function sharedPreferences(state: UIStore) {
     snippetsSortMode: state.snippetsSortMode,
     knownHostsLayoutMode: state.knownHostsLayoutMode,
     databaseLayout: state.databaseLayout,
-    sideTabWidth: state.sideTabWidth,
-    sideTabCollapsed: state.sideTabCollapsed,
     prefsUpdatedAt: state.prefsUpdatedAt,
     lastSeenChangelogVersion: state.lastSeenChangelogVersion,
     imagePasteNoticeSeen: state.imagePasteNoticeSeen,
