@@ -1839,7 +1839,8 @@
         "tabs": "Karty",
         "navigation": "Navigace",
         "editing": "Úpravy",
-        "other": "Ostatní"
+        "other": "Ostatní",
+        "plugins": "Pluginy"
       },
       "items": {
         "omni": {

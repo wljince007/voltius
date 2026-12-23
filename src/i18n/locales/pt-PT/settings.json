@@ -1825,7 +1825,8 @@
         "tabs": "Abas",
         "navigation": "Navegação",
         "editing": "Edição",
-        "other": "Outros"
+        "other": "Outros",
+        "plugins": "Plugins"
       },
       "items": {
         "omni": {
