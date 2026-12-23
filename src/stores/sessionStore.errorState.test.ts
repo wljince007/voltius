@@ -119,6 +119,24 @@ describe("session error state", () => {
     expect(sshConnect).not.toHaveBeenCalled();
   });
 
+  test("a manual reconnect recreates a dead persistent session instead of attaching only", async () => {
+    seed({ status: "connected", persist: true, everConnected: true });
+    await useSessionStore.getState().reconnect("s1");
+    expect(sshConnect).toHaveBeenCalledWith(expect.objectContaining({ attachOnly: false }));
+  });
+
+  test("auto-reconnect still attaches only to a persistent session", async () => {
+    seed({ status: "connected", persist: true, everConnected: true });
+    await useSessionStore.getState().reconnectAttempt("s1");
+    expect(sshConnect).toHaveBeenCalledWith(expect.objectContaining({ attachOnly: true }));
+  });
+
+  test("restoring or joining a shared session stays attach-only", async () => {
+    seed({ status: "error", persist: true, everConnected: true });
+    await useSessionStore.getState().reconnect("s1", { restore: true, joinShared: true });
+    expect(sshConnect).toHaveBeenCalledWith(expect.objectContaining({ attachOnly: true }));
+  });
+
   test("markError records the message and the error status", () => {
     seed();
     useSessionStore.getState().markError("s1", "boom");
