@@ -44,6 +44,8 @@ function splitTitle(t: TFunction, label: string, more: number): string {
 
 interface TabStripProps {
   orientation?: TabStripOrientation;
+  /** Render every tab as an icon-only tile (the collapsed side rail). */
+  dense?: boolean;
 }
 
 /**
@@ -51,7 +53,7 @@ interface TabStripProps {
  * renders inside the side tab rail. Both share the item model, menus, rename
  * state, drag/drop and scroll logic; only the axis and item surfaces differ.
  */
-export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
+export function TabStrip({ orientation = "horizontal", dense = false }: TabStripProps) {
   const vertical = orientation === "vertical";
   const scope = useWorkspaceWindow();
   const { t } = useTranslation();
@@ -87,6 +89,12 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
   const [renaming, setRenaming] = useState<{ kind: "session" | "split"; id: string } | null>(null);
   const isRenaming = (kind: "session" | "split", id: string) =>
     renaming?.kind === kind && renaming.id === id;
+  /** Starting a rename while the rail is collapsed expands it first, so the
+   * inline editor has room instead of focusing an invisible field. */
+  const beginRename = (target: { kind: "session" | "split"; id: string }) => {
+    if (dense) useUIStore.getState().setSideTabCollapsed(false);
+    setRenaming(target);
+  };
   /**
    * A click on the label renames — but only on the tab the user is already on,
    * so clicking a background tab still just switches to it, and not on the
@@ -99,7 +107,7 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
   ) => {
     if (!isActiveTab || shouldSuppressDragClick()) return;
     e.stopPropagation();
-    setRenaming(target);
+    beginRename(target);
   };
 
   // Closing the editor must not leave the keyboard on nothing: the terminal
@@ -150,7 +158,9 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
   };
 
   const sessionTabHandlers = useSessionTabHandlers({
-    t, isRenaming, handleTabClick, handleTabClose, startRenameFromLabel, setRenaming, setMenuTarget, setMenuExtras, openTabMenu, endRename,
+    t, isRenaming, handleTabClick, handleTabClose, startRenameFromLabel,
+    setRenaming: (target) => { if (target) beginRename(target); else setRenaming(null); },
+    setMenuTarget, setMenuExtras, openTabMenu, endRename,
   });
   const stackTabProps = { sessions, connections, activeSessionId, activeNav, sftpPanelOpen, splitTabActive, setHostPanelPinned, lastActiveByHost, buildHandlers: sessionTabHandlers, orientation };
 
@@ -273,14 +283,15 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
                     onLabelClick={(e) => startRenameFromLabel(e, isActiveSplitTab, { kind: "split", id: tab.id })}
                     onClose={(e) => handleUnifiedTabClose(e, tab.id)}
                     onContextMenu={(e) => { setMenuTarget({ kind: "split", id: tab.id }); openTabMenu(e); }}
-                    onDoubleClick={() => setRenaming({ kind: "split", id: tab.id })}
+                    onDoubleClick={() => beginRename({ kind: "split", id: tab.id })}
                     onPointerDown={(e) => {
                       if (e.button === 0) useDragStore.getState().beginSplitTabDrag(tab.id, e.clientX, e.clientY);
                       if (e.button === 1) { e.preventDefault(); handleUnifiedTabClose(e, tab.id); }
                     }}
                     sessionIds={tabSessionIds}
                     closeTitle={t("layout.titleBar.closeTab")}
-                    compact={isPinned(item.key)}
+                    compact={dense || (!vertical && isPinned(item.key))}
+                    pinned={isPinned(item.key)}
                     orientation={orientation}
                   />
                   {renderTitlebarDropCue(item.key, "after")}
@@ -299,6 +310,7 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
                     mcpBar={renderMcpBar(item.key, item.members.map((m) => m.id))}
                     title={mcpTooltip(item.members.map((m) => m.id))}
                     panelShowsThisHost={pinnedHost === item.groupKey}
+                    compact={dense}
                     {...stackTabProps}
                   />
                   {renderTitlebarDropCue(item.key, "after")}
@@ -323,7 +335,8 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
                   label={sessionLabel(session)}
                   title={mcpTooltip([session.id])}
                   mcpBar={renderMcpBar(session.id, [session.id])}
-                  compact={isPinned(item.key)}
+                  compact={dense || (!vertical && isPinned(item.key))}
+                  pinned={isPinned(item.key)}
                   orientation={orientation}
                   trailing={isProduction(connection) ? <StatusDot tone="error" size="sm" label={t("database.session.production")} /> : undefined}
                   {...sessionTabHandlers(session, item.key, isActive, [pinListExtra(t, panelShowsThisSession, () => (panelShowsThisSession ? setHostPanelPinned(false) : pinHostList(session.id)))])}
@@ -347,7 +360,7 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
                 t,
                 closeLabel: t("layout.titleBar.closeTab"),
                 onClose: () => closeTabById(menuSession.id),
-                onRename: () => setRenaming({ kind: "session", id: menuSession.id }),
+                onRename: () => beginRename({ kind: "session", id: menuSession.id }),
                 pluginItems: sessionPluginMenuItems(menuSession, menuSession.id === activeSessionId && activeNav === "terminal" && !sftpPanelOpen && !splitTabActive),
                 extras: [...menuExtras, ...terminalWindowMenu(`session:${menuSession.id}`, scope?.id)],
               })
@@ -356,7 +369,7 @@ export function TabStrip({ orientation = "horizontal" }: TabStripProps) {
                 t,
                 onFocusPane: (paneId) => handleUnifiedTabClick(menuSplitTab!.id, paneId),
                 onClose: () => closeUnifiedTab(menuSplitTab!.id),
-                onRename: () => setRenaming({ kind: "split", id: menuSplitTab!.id }),
+                onRename: () => beginRename({ kind: "split", id: menuSplitTab!.id }),
               })]}
           pos={tabMenuPos}
           onClose={closeTabMenu}
