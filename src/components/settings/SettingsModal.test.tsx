@@ -30,6 +30,7 @@ vi.mock("@/components/settings/settingsNav", () => ({
 
 import SettingsModal from "@/components/settings/SettingsModal";
 import { useUIStore } from "@/stores/uiStore";
+import { useShortcutStore } from "@/stores/shortcutStore";
 import { usePluginStore } from "@/stores/pluginStore";
 import { usePluginRegistryStore } from "@/stores/pluginRegistryStore";
 import { useMarketplaceStore } from "@/stores/marketplaceStore";
@@ -204,4 +205,12 @@ test("an attributable but unregistered page clears", () => {
   useUIStore.setState({ settingsPluginPageId: "plugin-ai-agent:gone", settingsSection: "plugins" });
   render(<SettingsModal />);
   expect(useUIStore.getState().settingsPluginPageId).toBeNull();
+});
+
+test("hides the open-settings hint when its shortcut has been cleared", () => {
+  const initial = useShortcutStore.getState().shortcuts;
+  useShortcutStore.setState({ shortcuts: initial.map((s) => (s.id === "themes" ? { ...s, key: "" } : s)) });
+  render(<SettingsModal />);
+  expect(screen.queryByText("settings.chrome.openHint")).toBeNull();
+  useShortcutStore.setState({ shortcuts: initial });
 });

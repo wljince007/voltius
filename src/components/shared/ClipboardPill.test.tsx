@@ -2,6 +2,7 @@ import { test, expect, beforeEach, beforeAll, afterEach } from "vitest";
 import { render, screen, act, cleanup } from "@testing-library/react";
 import { ClipboardPill } from "./ClipboardPill";
 import { useVaultClipboardStore } from "@/stores/vaultClipboardStore";
+import { useShortcutStore } from "@/stores/shortcutStore";
 import i18n from "@/i18n";
 
 // vitest.config.ts sets no `globals: true`, so testing-library's automatic
@@ -45,6 +46,22 @@ test("shows the copied count and the paste hint", () => {
   const text = screen.getByTestId("clipboard-pill").textContent ?? "";
   expect(text).toContain("1 item copied");
   expect(text).toContain("to paste");
+});
+
+test("omits the paste hint when the paste shortcut has been cleared", () => {
+  const initial = useShortcutStore.getState().shortcuts;
+  useShortcutStore.setState({ shortcuts: initial.map((s) => (s.id === "paste" ? { ...s, key: "" } : s)) });
+  try {
+    render(<ClipboardPill navItem="hosts" />);
+    load("copy", 1);
+    const text = screen.getByTestId("clipboard-pill").textContent ?? "";
+    expect(text).toContain("1 item copied");
+    expect(text).not.toContain("to paste");
+    expect(text).not.toContain("Ctrl+V");
+  } finally {
+    useShortcutStore.setState({ shortcuts: initial });
+    cleanup();
+  }
 });
 
 test("renders nothing on a tab that does not own the clipboard", () => {

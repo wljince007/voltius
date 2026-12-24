@@ -172,9 +172,11 @@ function DesktopSettings() {
             })}
           </div>
 
-          <div className="px-4 pt-3 border-t border-t-(--t-border)">
-            <span className="text-xs text-(--t-text-dim)">{t("settings.chrome.openHint", { shortcut: openShortcut })}</span>
-          </div>
+          {openShortcut && (
+            <div className="px-4 pt-3 border-t border-t-(--t-border)">
+              <span className="text-xs text-(--t-text-dim)">{t("settings.chrome.openHint", { shortcut: openShortcut })}</span>
+            </div>
+          )}
         </nav>
 
         <div className="flex-1 flex flex-col overflow-hidden">

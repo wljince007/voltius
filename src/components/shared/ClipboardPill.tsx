@@ -41,6 +41,7 @@ export function ClipboardPill({ navItem }: { navItem: NavItem }) {
 
   const count = visible.items.length + visible.folderIds.length;
   const isCut = visible.mode === "cut";
+  const pasteHint = getShortcutHint("paste");
   const popped = count !== countRef.current;
   countRef.current = count;
 
@@ -50,9 +51,11 @@ export function ClipboardPill({ navItem }: { navItem: NavItem }) {
       <span className={popped ? "clipboard-count-pop" : undefined}>
         {isCut ? t("common.clipboard.cut", { count }) : t("common.clipboard.copied", { count })}
       </span>
-      <span style={{ color: "var(--t-text-dim)" }}>
-        {t(isCut ? "common.clipboard.toMove" : "common.clipboard.toPaste", { shortcut: getShortcutHint("paste") || "Ctrl+V" })}
-      </span>
+      {pasteHint && (
+        <span style={{ color: "var(--t-text-dim)" }}>
+          {t(isCut ? "common.clipboard.toMove" : "common.clipboard.toPaste", { shortcut: pasteHint })}
+        </span>
+      )}
       <button
         data-testid="clipboard-pill-clear"
         title={t("common.clipboard.clear")}
