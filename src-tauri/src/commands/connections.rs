@@ -348,8 +348,8 @@ mod tests {
     use super::*;
     use crate::storage::config::{
         AuthType, Connection, ConnectionFormData, ConnectionType, DatabaseSettings, EnvVar,
-        JumpHost, LocalSettings, LoginScript, NetbirdSsh, NetbirdTokenType, PortKnock, ProxyMode, ProxyOverride,
-        RdpGateway, RdpSettings, VncSettings, WakeOnLan,
+        JumpHost, LocalSettings, LoginScript, NetbirdSsh, NetbirdTokenType, PortKnock, ProxyMode,
+        ProxyOverride, RdpGateway, RdpSettings, VncSettings, WakeOnLan,
     };
     use std::collections::HashMap;
 
