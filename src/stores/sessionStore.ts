@@ -1402,7 +1402,8 @@ export const mainSessionStore = create<SessionStore>((set, get) => ({
           privateKey: credentials.privateKey,
           passphrase,
           connectionId: connection.id,
-          attachOnly: !!(session.persist && session.everConnected),
+          // Manual retry of a persistent tab creates a fresh multiplexer when the old one is gone.
+          attachOnly: false,
           joinShared: false,
           ...opts,
         }));
@@ -1476,7 +1477,8 @@ export const mainSessionStore = create<SessionStore>((set, get) => ({
           privateKey,
           passphrase,
           connectionId: connection.id,
-          attachOnly: !!(session.persist && session.everConnected),
+          // Manual retry of a persistent tab creates a fresh multiplexer when the old one is gone.
+          attachOnly: false,
           joinShared: false,
           ...opts,
         }));

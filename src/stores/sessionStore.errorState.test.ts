@@ -138,6 +138,17 @@ describe("session error state", () => {
     expect(sshConnect).toHaveBeenCalledWith(expect.objectContaining({ attachOnly: true }));
   });
 
+  test("passphrase and overlay retries also recreate a dead persistent session", async () => {
+    seed({ status: "error", persist: true, everConnected: true });
+    await useSessionStore.getState().reconnectWithPassphrase("s1", "pp", false);
+    expect(sshConnect).toHaveBeenLastCalledWith(expect.objectContaining({ attachOnly: false }));
+
+    seed({ status: "error", persist: true, everConnected: true });
+    await useSessionStore.getState().retryConnect("s1", { password: "pw" }, false);
+    expect(sshConnect).toHaveBeenLastCalledWith(expect.objectContaining({ attachOnly: false }));
+  });
+
+
   test("markError records the message and the error status", () => {
     seed();
     useSessionStore.getState().markError("s1", "boom");
