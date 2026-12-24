@@ -2424,8 +2424,8 @@ mod tests {
         answer_prompts, authenticate_handle, choose_rsa_hash, client, client_config,
         connect_first_hop_retrying, fresh_shell_after_probe, legacy_algorithms_match,
         legacy_preferred, open_agent_channel, platform_from_sshid, Arc, HopError, HopRoute,
-        PersistentSession, SshClient,
-        DEFAULT_AUTH_TIMEOUT, KBD_INT_REJECTED, KEY_REJECTED, PASSWORD_EXPIRED, PASSWORD_REJECTED,
+        PersistentSession, SshClient, DEFAULT_AUTH_TIMEOUT, KBD_INT_REJECTED, KEY_REJECTED,
+        PASSWORD_EXPIRED, PASSWORD_REJECTED,
     };
 
     fn ed25519(seed: u8) -> russh::keys::PrivateKey {
@@ -2924,11 +2924,27 @@ mod tests {
         assert!(PersistentSession::Gone.ended());
         assert!(PersistentSession::NoMultiplexer.ended());
         assert!(fresh_shell_after_probe(false, false, None));
-        assert!(fresh_shell_after_probe(true, false, Some(PersistentSession::Gone)));
-        assert!(fresh_shell_after_probe(true, false, Some(PersistentSession::NoMultiplexer)));
-        assert!(!fresh_shell_after_probe(true, false, Some(PersistentSession::Present)));
+        assert!(fresh_shell_after_probe(
+            true,
+            false,
+            Some(PersistentSession::Gone)
+        ));
+        assert!(fresh_shell_after_probe(
+            true,
+            false,
+            Some(PersistentSession::NoMultiplexer)
+        ));
+        assert!(!fresh_shell_after_probe(
+            true,
+            false,
+            Some(PersistentSession::Present)
+        ));
         assert!(!fresh_shell_after_probe(true, false, None));
-        assert!(!fresh_shell_after_probe(true, true, Some(PersistentSession::Present)));
+        assert!(!fresh_shell_after_probe(
+            true,
+            true,
+            Some(PersistentSession::Present)
+        ));
         assert!(!fresh_shell_after_probe(true, true, None));
     }
     use crate::error::{AppError, ErrorCode};

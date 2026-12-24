@@ -426,7 +426,12 @@ fn keyword_rules_check(d: &Domain, v: &Value) -> Check {
         .try_for_each(|r| keyword_rule_check(d, r, &mut seen))
 }
 
-fn login_script_string(o: &serde_json::Map<String, Value>, field: &str, non_empty: bool, max_len: usize) -> Check {
+fn login_script_string(
+    o: &serde_json::Map<String, Value>,
+    field: &str,
+    non_empty: bool,
+    max_len: usize,
+) -> Check {
     let Some(s) = o.get(field).and_then(Value::as_str) else {
         return fail(format!("{field} must be a string"));
     };
